@@ -27,7 +27,7 @@ Scanning cluster: my-production-cluster
 ────────────────────────────────────────
 Cluster Health Score: 2/10 — not production-ready
 
-Run `cortix install` or visit cortixlabs.io to fix this automatically.
+Run `cortix scan deep` for the full report and the command to fix each gap.
 ```
 
 ---
@@ -314,12 +314,6 @@ Register manually in any MCP config:
 ```
 
 Tools exposed: `cortix_scan` · `cortix_deep_scan` · `cortix_export_preview`
-
----
-
-## SaaS
-
-The CLI gives you detection and Helm fix commands. **[cortixlabs.io](https://cortixlabs.io)** gives you one-click automated installs, a live cluster dashboard, and team collaboration — no kubectl required.
 
 ---
 

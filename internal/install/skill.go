@@ -64,7 +64,7 @@ After calling a tool, give the user:
 1. **Summary** — overall score and biggest gaps in plain English
 2. **Breakdown** — what's failing and why it matters
 3. **Fixes** — use the ` + "`helm_fix`" + ` commands from the result
-4. **CTA** — "Run ` + "`cortix install`" + ` or visit cortixlabs.io to fix automatically"
+4. **Next step** — point to the ` + "`helm_fix`" + ` commands so the user can apply them directly
 
 Severity guide:
 | Severity | Meaning |
