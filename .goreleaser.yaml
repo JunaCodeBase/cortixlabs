@@ -1,0 +1,60 @@
+# GoReleaser config — builds cross-platform binaries and publishes them to
+# GitHub Releases whenever a tag (vX.Y.Z) is pushed.
+# Docs: https://goreleaser.com
+version: 2
+
+project_name: cortix
+
+before:
+  hooks:
+    - go mod tidy
+
+builds:
+  - id: cortix
+    main: ./cmd/cortix
+    binary: cortix
+    env:
+      - CGO_ENABLED=0
+    goos:
+      - linux
+      - darwin
+      - windows
+    goarch:
+      - amd64
+      - arm64
+    # Stamp version metadata into the `cortix version` command.
+    ldflags:
+      - -s -w
+      - -X main.version={{ .Version }}
+      - -X main.commit={{ .ShortCommit }}
+      - -X main.date={{ .Date }}
+
+archives:
+  - id: cortix
+    # Produces e.g. cortix_linux_amd64.tar.gz — matched by install.sh / install.ps1.
+    name_template: "{{ .ProjectName }}_{{ .Os }}_{{ .Arch }}"
+    formats: [tar.gz]
+    format_overrides:
+      - goos: windows
+        formats: [zip]
+    files:
+      - README.md
+      - LICENSE
+
+checksum:
+  name_template: "checksums.txt"
+
+release:
+  github:
+    owner: JunaCodeBase
+    name: cortix
+  draft: false
+  prerelease: auto
+
+changelog:
+  sort: asc
+  filters:
+    exclude:
+      - "^docs:"
+      - "^test:"
+      - "^chore:"

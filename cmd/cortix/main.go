@@ -5,6 +5,8 @@ import (
 	"fmt"
 	"log/slog"
 	"os"
+	"runtime"
+	"runtime/debug"
 
 	"github.com/JunaCodeBase/cortix/internal/detector"
 	"github.com/JunaCodeBase/cortix/internal/export"
@@ -17,9 +19,49 @@ import (
 	"github.com/spf13/cobra"
 )
 
+// Build metadata. These are overridden at release time via -ldflags, e.g.:
+//   go build -ldflags "-X main.version=v1.2.3 -X main.commit=$(git rev-parse --short HEAD) -X main.date=$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+// For `go install ...@version` builds they stay "dev" and are filled in from
+// the embedded module build info instead (see resolveVersion).
+var (
+	version = "dev"
+	commit  = ""
+	date    = ""
+)
+
 func main() {
 	if err := rootCmd().Execute(); err != nil {
 		os.Exit(1)
+	}
+}
+
+// resolveVersion returns the best available version string. When built with a
+// release ldflags stamp it uses that; otherwise it falls back to the module
+// version embedded by `go install github.com/JunaCodeBase/cortix/...@vX.Y.Z`.
+func resolveVersion() string {
+	if version != "dev" {
+		return version
+	}
+	if info, ok := debug.ReadBuildInfo(); ok && info.Main.Version != "" && info.Main.Version != "(devel)" {
+		return info.Main.Version
+	}
+	return version
+}
+
+func versionCmd() *cobra.Command {
+	return &cobra.Command{
+		Use:   "version",
+		Short: "Print the cortix version",
+		Run: func(_ *cobra.Command, _ []string) {
+			fmt.Printf("cortix %s\n", resolveVersion())
+			if commit != "" {
+				fmt.Printf("  commit: %s\n", commit)
+			}
+			if date != "" {
+				fmt.Printf("  built:  %s\n", date)
+			}
+			fmt.Printf("  go:     %s %s/%s\n", runtime.Version(), runtime.GOOS, runtime.GOARCH)
+		},
 	}
 }
 
@@ -34,7 +76,9 @@ func rootCmd() *cobra.Command {
 	root.AddCommand(mcpCmd())
 	root.AddCommand(installCmd())
 	root.AddCommand(uninstallCmd())
+	root.AddCommand(versionCmd())
 	root.AddCommand(helpCmd())
+	root.Version = resolveVersion() // enables `cortix --version`
 	return root
 }
 

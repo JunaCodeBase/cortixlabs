@@ -5,7 +5,7 @@
 
 **See deep. Fix fast.**
 
-Open-source Kubernetes intelligence CLI. Scans any cluster, scores it across five categories, and tells you exactly what to run to fix every gap. Works standalone or as a native tool inside Claude Code, Cursor, Codex, and Aider.
+Source-available Kubernetes intelligence CLI. Scans any cluster, scores it across five categories, and tells you exactly what to run to fix every gap. Works standalone or as a native tool inside Claude Code, Cursor, Codex, and Aider.
 
 ---
 
@@ -34,26 +34,49 @@ Run `cortix install` or visit cortixlabs.io to fix this automatically.
 
 ## Install
 
-**Go install (recommended)**
+**Linux / macOS** — one command, no Go required:
+
+```bash
+curl -sSfL https://raw.githubusercontent.com/JunaCodeBase/cortix/main/install.sh | sh
+```
+
+**Windows (PowerShell)** — one command, no Go required:
+
+```powershell
+irm https://raw.githubusercontent.com/JunaCodeBase/cortix/main/install.ps1 | iex
+```
+
+Then verify:
+
+```bash
+cortix version
+```
+
+<details>
+<summary>Other install methods</summary>
+
+**Go install** (requires Go; installs into `$(go env GOPATH)/bin`, which must be on your PATH):
 
 ```bash
 go install github.com/JunaCodeBase/cortix/cmd/cortix@latest
 ```
 
-**Build from source**
+**Direct download** — grab a prebuilt binary for your OS/arch from the
+[latest release](https://github.com/JunaCodeBase/cortix/releases/latest), unpack it,
+and move `cortix` onto your PATH.
+
+**Build from source:**
 
 ```bash
 git clone https://github.com/JunaCodeBase/cortix.git
 cd cortix
-
-# Linux / macOS
-go build -o cortix ./cmd/cortix
-
-# Windows (PowerShell)
-go build -o cortix.exe ./cmd/cortix
+go build -o cortix ./cmd/cortix        # Linux / macOS
+go build -o cortix.exe ./cmd/cortix    # Windows (PowerShell)
 ```
 
-**Requirements:** Go 1.21+ · a Kubernetes cluster reachable via kubeconfig or in-cluster · supports EKS, GKE, AKS, self-hosted, kind, minikube
+</details>
+
+**Requirements:** a Kubernetes cluster reachable via kubeconfig or in-cluster · supports EKS, GKE, AKS, self-hosted, kind, minikube. (Building from source or `go install` additionally needs the Go toolchain pinned in `go.mod`.)
 
 ---
 
